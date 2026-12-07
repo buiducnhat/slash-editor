@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 <!-- `bun run version-packages` adds each release's section from its changesets; edit it in the Version Packages PR. -->
 
+## [0.10.0] — 2026-12-07
+
+Markdown keeps what it used to lose.
+
+- Comment anchors are now written as `<!-- slash:comment {"threadId":…} -->` marker pairs and read back as `comment` marks. Before, `serializeMarkdown` dropped them; strip the markers if you relied on that.
+- `serializeMarkdown(doc, extensions, { blockIds: true })` writes each top-level block's id, and `parseMarkdown` reads it back.
+- Fixed: the space before a mention or page link that followed formatted text was dropped.
+- Fixed: a single character before a mention, page link or other marker on the same line (`x @Ann`) parsed as `x\n \n`.
+
 ## [0.9.0] — 2026-11-19
 
 Table of contents can include headings nested in toggles (`@slash-editor/core`, `@slash-editor/react`):
