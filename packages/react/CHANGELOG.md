@@ -1,5 +1,12 @@
 # @slash-editor/react
 
+## 0.10.0
+
+### Patch Changes
+
+- Updated dependencies [058a3c9]
+  - @slash-editor/core@0.10.0
+
 ## 0.9.0
 
 ### Minor Changes

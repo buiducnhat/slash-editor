@@ -1,5 +1,16 @@
 # @slash-editor/core
 
+## 0.10.0
+
+### Minor Changes
+
+- 058a3c9: Markdown keeps what it used to lose.
+
+  - Comment anchors are now written as `<!-- slash:comment {"threadId":…} -->` marker pairs and read back as `comment` marks. Before, `serializeMarkdown` dropped them; strip the markers if you relied on that.
+  - `serializeMarkdown(doc, extensions, { blockIds: true })` writes each top-level block's id, and `parseMarkdown` reads it back.
+  - Fixed: the space before a mention or page link that followed formatted text was dropped.
+  - Fixed: a single character before a mention, page link or other marker on the same line (`x @Ann`) parsed as `x\n \n`.
+
 ## 0.9.0
 
 ### Minor Changes
