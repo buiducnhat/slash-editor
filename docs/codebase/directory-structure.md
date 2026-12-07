@@ -20,6 +20,7 @@ packages/core/src/file.ts                 File node: upload/retry shape, downloa
 packages/core/src/image.ts                Image node: upload/retry shape, empty-placeholder state
 packages/core/src/link-editor.ts          LinkEditor extension: popover visibility + draft href only
 packages/core/src/markdown.ts             @slash-editor/core/markdown entry: Markdown extension, serializeMarkdown()/parseMarkdown()
+packages/core/src/markdown-anchors.ts     comment-anchor and block-id markers: tokenizers, rendering, resolution (markdown entry only)
 packages/core/src/markdown-syntax.ts      dependency-free marker/link/block-scan helpers nodes use for their markdown hooks
 packages/core/src/code-block.ts           @slash-editor/core/code-block entry: CodeBlock/codeBlock(), lowlight-highlighted codeBlock passed to the kit's `codeBlock` option
 packages/core/src/emoji.ts                @slash-editor/core/emoji entry: Emoji node wrapping @tiptap/extension-emoji, `:` picker storage store, markdown shortcode

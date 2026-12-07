@@ -122,7 +122,7 @@ exported too. The kit builds all of it from `createBlockKit({ pages })`. See the
 ```ts
 // @slash-editor/core/markdown
 markdown(options?: Partial<MarkdownOptions>): Extension
-serializeMarkdown(doc: JSONContent, extensions?: Extensions): string
+serializeMarkdown(doc: JSONContent, extensions?: Extensions, options?: { blockIds?: boolean }): string
 parseMarkdown(markdown: string, extensions?: Extensions): JSONContent
 ```
 

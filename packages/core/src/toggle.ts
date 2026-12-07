@@ -229,7 +229,7 @@ export const Toggle = Details.extend<ToggleOptions>({
   markdownTokenizer: {
     name: "details",
     level: "block",
-    start: (src) => src.search(/^ {0,3}<details[\s>]/im),
+    start: (src) => src.search(/(?<=\n) {0,3}<details[\s>]/i),
     tokenize(src, _tokens, lexer) {
       const open = DETAILS_OPEN.exec(src);
       const rest = open ? src.slice(open[0].length) : "";
