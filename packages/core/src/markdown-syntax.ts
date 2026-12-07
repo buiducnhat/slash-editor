@@ -51,8 +51,12 @@ export function renderClosingMarker(type: string): string {
 }
 
 function markerPattern(type: string, closing = false): string {
-  return String.raw` {0,3}<!-- ${closing ? "/" : ""}slash:${type}${closing ? "" : PAYLOAD} -->`;
+  return String.raw`<!-- ${closing ? "/" : ""}slash:${type}${closing ? "" : PAYLOAD} -->`;
 }
+
+// A block marker may be indented like any block; an inline one starts exactly
+// where it is read, or the space before it would be swallowed with it.
+const INDENT = String.raw` {0,3}`;
 
 function parsePayload(payload: string | undefined): MarkerAttrs | undefined {
   if (payload === undefined) {
@@ -90,7 +94,9 @@ export function readMarker(
   let regex = markerRegexes.get(key);
 
   if (!regex) {
-    regex = new RegExp(`^${markerPattern(type)}${inline ? "" : LINE_END}`);
+    regex = new RegExp(
+      inline ? `^${markerPattern(type)}` : `^${INDENT}${markerPattern(type)}${LINE_END}`,
+    );
     markerRegexes.set(key, regex);
   }
 
@@ -102,12 +108,14 @@ export function readMarker(
 
 /**
  * `start` hint for a marker-led block: the first line opening with a `type`
- * marker, so a paragraph running into one stops there.
+ * marker, so a paragraph running into one stops there. `marked` asks about the
+ * paragraph minus its first character, so only what follows a newline is a
+ * line start — `^` would also match mid-line and cut `a <!-- …` apart.
  *
  * @internal
  */
 export function markerStart(type: string): (src: string) => number {
-  const pattern = new RegExp(`^ {0,3}<!-- slash:${type}[ >]`, "m");
+  const pattern = new RegExp(`(?<=\\n) {0,3}<!-- slash:${type}[ >]`);
 
   return (src) => src.search(pattern);
 }
@@ -221,7 +229,7 @@ export function scanBlock(
 
 /** @internal `^` + a marker line of `type`, for `scanBlock` open/close/separator patterns. */
 export function markerLinePattern(type: string, closing = false): RegExp {
-  return new RegExp(`^${markerPattern(type, closing)}[ \\t]*$`);
+  return new RegExp(`^${INDENT}${markerPattern(type, closing)}[ \\t]*$`);
 }
 
 /**

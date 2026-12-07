@@ -537,8 +537,11 @@ type MarkdownOptions = MarkdownExtensionOptions; // indentation, marked, markedO
 // insertContent/insertContentAt, and `contentType: "markdown"` for initial `content`.
 
 // Pure, no editor or DOM. Managers are cached per `extensions` array (WeakMap).
-function serializeMarkdown(doc: JSONContent, extensions?: Extensions): string; // default createBlockKit()
-function parseMarkdown(markdown: string, extensions?: Extensions): JSONContent; // no block ids
+function serializeMarkdown(doc: JSONContent, extensions?: Extensions, options?: SerializeMarkdownOptions): string; // default createBlockKit()
+function parseMarkdown(markdown: string, extensions?: Extensions): JSONContent; // ids only where the markdown names them
+interface SerializeMarkdownOptions {
+  blockIds?: boolean; // `<!-- slash:block {"id":…} -->` before each non-empty top-level block; default false
+}
 
 // @slash-editor/core — NodeConfig field (markdown-syntax.ts augments @tiptap/core)
 interface NodeConfig {
@@ -555,8 +558,8 @@ Output is GitHub-flavoured markdown. Nodes GFM cannot express use syntax GitHub 
 `slash:columns`/`slash:column`/`/slash:columns` markers around the column contents, image →
 `![alt](src)` (+ `slash:image {width}`), file/video/embed → `slash:<type>` marker + `[label](src)`,
 mention → `<!-- slash:mention {id,label} -->@label<!-- /slash:mention -->`, mermaid → a
-` ```mermaid ` fence (GitHub renders it). Comment marks are
-dropped. Every one of these round-trips; each node owns its `renderMarkdown`/`parseMarkdown`/
+` ```mermaid ` fence (GitHub renders it). Comment marks → `slash:comment {threadId,back?}` pairs
+around the text (`markdown-anchors.ts`). Every one of these round-trips; each node owns its `renderMarkdown`/`parseMarkdown`/
 `markdownTokenizer` in its own file, so an `extend` node with no `renderMarkdown` renders as
 nothing. Each manager uses its own `Marked` instance — never the global `marked`.
 

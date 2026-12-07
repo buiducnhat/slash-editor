@@ -194,16 +194,103 @@ test("AI drafts and uploads without a URL are left out without leaving a blank l
   expect(markdown).toBe("a\n\nb");
 });
 
-test("comment anchors are dropped, keeping their text", () => {
-  const markdown = serializeMarkdown(
-    doc({
-      type: "paragraph",
-      content: [text("anchored", [{ type: "comment", attrs: { threadId: "t1" } }]), text(" rest")],
-    }),
-    kit,
+const comment = (threadId: string) => ({ type: "comment", attrs: { threadId } });
+const para = (...content: JSONContent[]): JSONContent => ({ type: "paragraph", content });
+
+test("comment anchors survive a round trip, overlapping and at a line start included", () => {
+  expect(
+    serializeMarkdown(doc(para(text("Hello "), text("world", [comment("t1")]), text("!"))), kit),
+  ).toBe(
+    'Hello <!-- slash:comment {"threadId":"t1"} -->world<!-- /slash:comment {"threadId":"t1"} -->!',
   );
 
-  expect(markdown).toBe("anchored rest");
+  // A marker opening a paragraph would read as raw HTML, so it moves right.
+  const leading = doc(para(text("Hello", [comment("t1")]), text(" world")));
+  expect(serializeMarkdown(leading, kit)).toBe(
+    'Hello<!-- slash:comment {"threadId":"t1","back":5} --><!-- /slash:comment {"threadId":"t1"} --> world',
+  );
+  expectRoundTrip(leading);
+
+  expectRoundTrip(
+    doc(
+      para(
+        text("a "),
+        text("bold", [{ type: "bold" }, comment("t1")]),
+        text("both", [comment("t1"), comment("t2")]),
+        text(" two", [comment("t2")]),
+      ),
+      { type: "heading", attrs: { level: 2 }, content: [text("Title", [comment("t3")])] },
+    ),
+  );
+});
+
+test("comment markers do not widen table columns", () => {
+  const cell = (type: string, ...content: JSONContent[]) => ({
+    type,
+    content: [para(...content)],
+  });
+  const table = (marks?: JSONContent["marks"]) =>
+    doc({
+      type: "table",
+      content: [
+        {
+          type: "tableRow",
+          content: [cell("tableHeader", text("head")), cell("tableHeader", text("h2"))],
+        },
+        {
+          type: "tableRow",
+          content: [cell("tableCell", text("cell", marks)), cell("tableCell", text("x"))],
+        },
+      ],
+    });
+  const commented = serializeMarkdown(table([comment("t1")]), kit);
+
+  expect(commented.replace(/<!-- \/?slash:comment .*?-->/g, "")).toBe(
+    serializeMarkdown(table(), kit),
+  );
+  expectRoundTrip(table([comment("t1")]));
+});
+
+test("unpaired and malformed comment markers are dropped", () => {
+  for (const markdown of [
+    'a <!-- slash:comment {"threadId":"t"} -->b',
+    'a <!-- /slash:comment {"threadId":"t"} -->b',
+    "a <!-- slash:comment {oops} -->b",
+  ]) {
+    expect(parseMarkdown(markdown, kit).content).toEqual([para(text("a b"))]);
+  }
+});
+
+test("a space or a single character before an inline marker is kept", () => {
+  const mention = { type: "mention", attrs: { id: "1", label: "A" } };
+
+  expectRoundTrip(doc(para(text("b", [{ type: "bold" }]), text(" "), mention)));
+  expectRoundTrip(doc(para(text("x "), mention)));
+  expectRoundTrip(doc(para(text("x "), text("y", [comment("t1")]))));
+});
+
+test("block ids are written on request and read back", () => {
+  const input = doc(
+    { type: "paragraph", attrs: { id: "p1" }, content: [text("one")] },
+    {
+      type: "bulletList",
+      attrs: { id: "l1" },
+      content: [{ type: "listItem", content: [para(text("item"))] }],
+    },
+    { type: "paragraph", attrs: { id: "empty" } },
+    { type: "callout", attrs: { id: "c1", icon: "🔥" }, content: [para(text("hot"))] },
+  );
+  const markdown = serializeMarkdown(input, kit, { blockIds: true });
+
+  expect(markdown).toContain('<!-- slash:block {"id":"p1"} -->\none');
+  expect(markdown).not.toContain("empty");
+  expect(
+    parseMarkdown(markdown, kit)
+      .content!.map((node) => node.attrs?.id)
+      .filter(Boolean),
+  ).toEqual(["p1", "l1", "c1"]);
+  expect(serializeMarkdown(parseMarkdown(markdown, kit), kit, { blockIds: true })).toBe(markdown);
+  expect(serializeMarkdown(input, kit)).not.toContain("slash:block");
 });
 
 test("GitHub-authored alerts and toggles import as callouts and toggles", () => {

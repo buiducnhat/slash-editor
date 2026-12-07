@@ -20,8 +20,29 @@ import {
 } from "@tiptap/markdown";
 import { Marked, type marked } from "marked";
 import { createBlockKit } from "./block-kit.ts";
+import {
+  applyBlockIds,
+  applyCommentEdges,
+  BlockIdMarker,
+  CommentMarker,
+  hasCommentMarks,
+  renderBlockId,
+  renderCommented,
+  renderCommentedTable,
+} from "./markdown-anchors.ts";
 
 export type MarkdownOptions = MarkdownExtensionOptions;
+
+export interface SerializeMarkdownOptions {
+  /**
+   * Writes a `<!-- slash:block {"id":…} -->` line before each top-level block,
+   * which `parseMarkdown` reads back as its `id`. For callers that address
+   * blocks across a round trip, such as an agent editing a document.
+   *
+   * @default false
+   */
+  blockIds?: boolean;
+}
 
 type Exclusion = NonNullable<NodeConfig["excludeFromMarkdown"]>;
 type ManagerOptions = ConstructorParameters<typeof MarkdownManager>[0] & object;
@@ -56,13 +77,15 @@ const MarkdownSyntax = Extension.create({
   name: SYNTAX_EXTENSION_NAME,
   addExtensions() {
     return [
+      CommentMarker,
+      BlockIdMarker,
       Extension.create({
         name: "slashMarkdownBlockMarker",
         priority: 10_000,
         markdownTokenizer: {
           name: "slashMarkdownBlockMarker",
           level: "block",
-          start: (src) => src.search(/^ {0,3}<!-- \/?slash:/m),
+          start: (src) => src.search(/(?<=\n) {0,3}<!-- \/?slash:/),
           tokenize: (src) => {
             const match = MARKER_LINE.exec(src);
 
@@ -116,7 +139,7 @@ function pruneExcluded(node: JSONContent, exclusions: Map<string, Exclusion>): J
 }
 
 /**
- * `MarkdownManager` with three changes:
+ * `MarkdownManager` with five changes:
  *
  * - its own `marked` instance by default. The upstream default is the global
  *   `marked` singleton, and every manager registers its tokenizers into it —
@@ -127,9 +150,12 @@ function pruneExcluded(node: JSONContent, exclusions: Map<string, Exclusion>): J
  *   with a mention into literal text; whole-line block markers are claimed by
  *   the node tokenizers and the catch-all before `marked` gets there.
  * - `serialize` drops nodes whose `excludeFromMarkdown` matches.
+ * - comment marks are written as marker pairs and read back as marks.
+ * - block ids are written on request and read back whenever present.
  */
 class SlashMarkdownManager extends MarkdownManager {
   private readonly exclusions = new Map<string, Exclusion>();
+  private blockIds = false;
 
   constructor(options: ManagerOptions) {
     super({
@@ -155,8 +181,40 @@ class SlashMarkdownManager extends MarkdownManager {
     }
   }
 
-  override serialize(doc: JSONContent): string {
-    return super.serialize(pruneExcluded(doc, this.exclusions));
+  override serialize(doc: JSONContent, options: SerializeMarkdownOptions = {}): string {
+    this.blockIds = options.blockIds ?? false;
+
+    try {
+      return super.serialize(pruneExcluded(doc, this.exclusions));
+    } finally {
+      this.blockIds = false;
+    }
+  }
+
+  override parse(markdown: string): JSONContent {
+    return applyBlockIds(applyCommentEdges(super.parse(markdown)));
+  }
+
+  override renderNodeToMarkdown(
+    ...args: Parameters<MarkdownManager["renderNodeToMarkdown"]>
+  ): string {
+    const [node, parent, ...rest] = args;
+    const render = (value: JSONContent) => super.renderNodeToMarkdown(value, parent, ...rest);
+    const rendered = node.type === "table" ? renderCommentedTable(node, render) : render(node);
+
+    return this.blockIds && parent?.type === "doc" ? renderBlockId(node, rendered) : rendered;
+  }
+
+  override renderNodes(...args: Parameters<MarkdownManager["renderNodes"]>): string {
+    const [nodes, parent, separator = "", index, level] = args;
+
+    if (Array.isArray(nodes) && separator === "" && hasCommentMarks(nodes)) {
+      return renderCommented(nodes, parent, (stripped, boundary) =>
+        super.renderNodes(stripped, parent, boundary, index, level),
+      );
+    }
+
+    return super.renderNodes(...args);
   }
 }
 
@@ -239,14 +297,18 @@ function managerFor(extensions: Extensions = (defaultKit ??= createBlockKit())) 
  *
  * @param extensions Defaults to `createBlockKit()`.
  */
-export function serializeMarkdown(doc: JSONContent, extensions?: Extensions): string {
-  return managerFor(extensions).serialize(doc);
+export function serializeMarkdown(
+  doc: JSONContent,
+  extensions?: Extensions,
+  options?: SerializeMarkdownOptions,
+): string {
+  return managerFor(extensions).serialize(doc, options);
 }
 
 /**
- * Parses markdown into a document without an editor or a DOM. The result
- * carries no block ids; `BlockId` assigns them once it is loaded into an
- * editor.
+ * Parses markdown into a document without an editor or a DOM. A block carries
+ * an id only where the markdown names one (`serializeMarkdown`'s `blockIds`);
+ * `BlockId` assigns the rest once the document is loaded into an editor.
  *
  * @param extensions Defaults to `createBlockKit()`.
  */

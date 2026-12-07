@@ -111,7 +111,7 @@ export const Callout = Node.create<CalloutOptions>({
     name: "callout",
     level: "block",
     start: (src) => {
-      const indexes = [startMarker(src), src.search(/^ {0,3}> ?\[!/m)].filter((i) => i >= 0);
+      const indexes = [startMarker(src), src.search(/(?<=\n) {0,3}> ?\[!/)].filter((i) => i >= 0);
 
       return indexes.length ? Math.min(...indexes) : -1;
     },

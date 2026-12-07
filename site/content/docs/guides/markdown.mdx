@@ -39,8 +39,22 @@ const json = parseMarkdown(md, extensions);
 ```
 
 Pass the extensions the document was written with — a node the schema doesn't know renders as
-nothing. Omitted, they default to `createBlockKit()`. Parsed documents carry no block ids; the
-editor assigns them on load.
+nothing. Omitted, they default to `createBlockKit()`.
+
+## Block ids
+
+Markdown has no place for a block's `id`, so by default none is written and the editor assigns new
+ones on load. Pass `blockIds` to keep them across a round trip, for instance when a script or an AI
+agent has to point at a block:
+
+```ts
+const md = serializeMarkdown(doc, extensions, { blockIds: true });
+// <!-- slash:block {"id":"V1StGXR8_Z5j"} -->
+// ## Goals
+```
+
+`parseMarkdown` reads those lines back whenever they are there. Only top-level blocks are
+written, and empty paragraphs are not.
 
 ## What it writes
 
@@ -57,10 +71,14 @@ round trip.
 | File, video, embed  | A marker with their metadata, then `[label](url)`                                                 |
 | Mention             | `@label`, wrapped in markers that keep the id                                                     |
 | Sub-page, page link | `slash:subPage` marker + `[Title](href)`; import keeps only the `pageId`                          |
+| Comment anchor      | The commented text between `slash:comment` markers carrying the thread id                         |
 | Mermaid diagram     | A ` ```mermaid ` fence, which GitHub renders as the diagram                                       |
 
-Left out: comment anchors (their text stays; threads live in your `CommentThreadStore`), AI
-drafts not yet kept, and uploads that haven't finished.
+Comment markers hold only the thread id; the threads stay in your `CommentThreadStore`. A marker
+that would open a line moves right, because renderers read such a line as raw HTML, and records in
+`back` how far it moved.
+
+Left out: AI drafts not yet kept, and uploads that haven't finished.
 
 On import, GitHub alerts and `<details>` written by hand come in as callouts and toggles. A marker
 that can't be used — hand-edited into invalid JSON, say — is dropped and the block after it
