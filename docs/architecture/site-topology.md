@@ -53,13 +53,12 @@ render a real `Editor` — which needs a live DOM. `@slash-editor/react` also to
 
 ## Content generation
 
-`site/source.config.ts` defines the `docs` collection with the **Config API**
-(`defineDocs` from `fumadocs-mdx/config`), not the Macro API. The Macro API's `defineDocs()` only
-gets its typed rewrite inside the live webpack/Turbopack bundle graph; the Config API persists
-generated types to `.source/` on disk, which is what lets `site/lib/source.ts` and
-`tsc --noEmit` see a real `PageData` shape (`body`, `toc`, `full`, …) outside a running
-`next dev`/`next build` — the same "build artifacts before typecheck" shape `packages/react`
-already requires of `packages/core`.
+`site/lib/source.ts` defines the `docs` collection with the **Macro API**
+(`defineDocs` from `fumadocs-mdx/macro`, `fumadocs-mdx` v16 — the Config API's `defineDocs` was
+removed). The `createMDX()` plugin in `next.config.mjs` rewrites the call inside the bundle graph,
+and the macro's declared types give `tsc --noEmit` a real `PageData` shape (`body`, `toc`,
+`full`, …) with no generated `.source/` output. `async: false` keeps pages eagerly compiled so
+`page.data.body` is used directly.
 
 `components/registry/component-preview.tsx` and `components/registry/install-command.tsx` read
 `site/registry.json` directly (`import registryData from "../../registry.json"`) rather than
@@ -72,7 +71,7 @@ in a guide or API page reads real `packages/*/src` exports via ts-morph.
 
 ## Docs for LLMs
 
-`source.config.ts`'s `docs.postprocess.includeProcessedMarkdown: true` makes `fumadocs-mdx`
+`lib/source.ts`'s `docs.postprocess.includeProcessedMarkdown: true` makes `fumadocs-mdx`
 export each page's postprocessed Markdown (`page.data.getText('processed')`), not just the
 compiled MDX component — fumadocs-core's `llms()` (`lib/source.ts`'s `docsLlms`) renders that
 into three surfaces: `app/llms.txt/route.ts` (a page-tree index, one line per page with its
