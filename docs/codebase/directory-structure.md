@@ -81,7 +81,6 @@ packages/react/               @slash-editor/react
 
 site/                          the one app: playground, docs site, landing page, and the shadcn registry host (Next.js + Fumadocs)
   next.config.mjs              fumadocs-mdx plugin
-  source.config.ts             Config API: `docs` collection over `content/docs`, persisted to `.source/` so `tsc` sees real page types outside a live `next dev`/`next build`
   tsconfig.json                `@/*` → `./registry/*` (registry component internals resolve unchanged), `~/*` → `./*` (site's own modules)
   components.json              shadcn config: base UI, nova preset, lucide icons — `tailwind.css: app/globals.css`
   registry.json                shadcn registry manifest: granular items + `slash-editor-kit` umbrella block, file paths under `registry/`

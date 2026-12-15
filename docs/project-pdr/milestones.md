@@ -205,12 +205,9 @@ copied into `site/public/` by `site/scripts/prebuild.ts`, unchanged behavior. Ev
 (`components/demo/registry-demos.tsx`) is wrapped `next/dynamic(..., { ssr: false })`
 (`registry-demos.preview.tsx`) — a real ProseMirror `Editor` needs a DOM, and
 `@slash-editor/react` touches DOM globals (`DOMRect`) at module scope, so SSR-ing any demo
-throws. `site/source.config.ts` uses fumadocs-mdx's Config API rather than the Macro API used in
-every upstream example: the Macro API's typed rewrite only exists inside a live
-webpack/Turbopack bundle graph, so a standalone `tsc --noEmit` (this repo's `vp check` convention)
-saw a generic, untyped `PageData` until collections were declared in `source.config.ts` and
-consumed from the generated `.source/` output instead — the same "build artifacts before
-typecheck" shape `packages/react` already requires of `packages/core`. Deploying requires one
+throws. `site/lib/source.ts` declares the docs collection with fumadocs-mdx's Macro API (`fumadocs-mdx`
+v16 removed the Config API's `defineDocs`, which earlier versions used with persisted `.source/`
+types), so a standalone `tsc --noEmit` still sees real `PageData` types. Deploying requires one
 manual step outside version control: the linked Vercel project's Root Directory must be set to
 `site` for Next.js zero-config framework detection — not expressible in `vercel.json` for a
 monorepo subdirectory app. Full design: [`project-pdr/docs-site-design-brief.md`](docs-site-design-brief.md),
