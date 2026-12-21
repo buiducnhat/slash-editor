@@ -5,9 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "next dev",
-    "build": "bun run build:prepare && next build",
+    "build": "pnpm run build:prepare && next build",
     "start": "next start",
-    "build:prepare": "bun run scripts/prebuild.ts",
+    "build:prepare": "node scripts/prebuild.ts",
     "collab:server": "bun run server/collab-server.ts",
     "signaling:server": "y-webrtc-signaling",
     "test:e2e": "playwright test",

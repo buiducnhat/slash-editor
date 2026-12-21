@@ -189,12 +189,12 @@ duplicates the Vite/Tailwind/shadcn stack already in place.
 
 Release is Changesets-driven and lockstep (`fixed` group: core and react always share one
 version). Every push to `main` runs `.github/workflows/release.yml`: while changesets are pending
-it opens a "version packages" PR (`bun run version-packages`); merging that PR leaves a version npm
+it opens a "version packages" PR (`pnpm run version-packages`); merging that PR leaves a version npm
 lacks, so the workflow builds, runs `vp check`, unit tests and `shadcn build` (registry schema
 gate), checks the packed manifests, and publishes behind the `npm-release` environment's reviewer
 approval, then tags `vX.Y.Z` and creates the GitHub Release. Publishing uses real `npm publish`
-(not `bun publish`, which has no OIDC support — oven-sh/bun#22423, #24855) authenticated via npm's
-OIDC Trusted Publishing, so the workflow stores no long-lived npm token at all; `bun pm pack`
+authenticated via npm's
+OIDC Trusted Publishing, so the workflow stores no long-lived npm token at all; `pnpm pack`
 still does the packing (it resolves `packages/react`'s `workspace:*` dependency on core to a real
 version — plain npm has no notion of that protocol), and `npm publish` uploads the resulting
 tarball. Trusted Publishing cannot bootstrap a brand-new package: npm requires the package to
@@ -226,11 +226,11 @@ No snapshot tests of markup — registry markup is user-owned and expected to ch
 
 ### Milestones
 
-- **M0 — Foundation.** Convert repo to bun workspaces, delete starter placeholders (`src/`, `tests/index.test.ts`), rename package metadata, wire `vp check`/`vp test`/build for 3 packages, Tailwind + shadcn in `demo-react`.
+- **M0 — Foundation.** Convert repo to pnpm workspace, delete starter placeholders (`src/`, `tests/index.test.ts`), rename package metadata, wire `vp check`/`vp test`/build for 3 packages, Tailwind + shadcn in `demo-react`.
   _Done when:_ `@slash-editor/core` and `/react` build and the demo renders a bare Tiptap doc.
 - **M1 — Block UX.** ✅ Done. BlockId, block kit nodes, markdown input rules, slash menu (core + hook + shadcn Command UI), drag handle, reorder, list nesting, bubble toolbar, browser regression coverage.
   _Done when:_ a user can build a Notion-style page with keyboard only; Playwright covers insert/reorder/nest.
-  _Landed:_ slash menu (`slashCommand`, `useSlashMenu`, shadcn `Command`+`Popover`); `BlockId` (auto type derivation, insert/parse-only assignment, dedupe-on-paste, remote-skip); `BlockDrag` (pointer-driven hover/reorder/nest, `moveBlock`/`moveBlockUp`/`moveBlockDown`, `Alt-Shift-ArrowUp/Down`, gutter handle + drop indicator in the demo); block nodes (`Callout` custom node, `Details`/`DetailsSummary`/`DetailsContent` from `@tiptap/extension-details`, `TaskList`/`TaskItem` from `@tiptap/extension-list`, all wired into `createBlockKit` and `defaultSlashItems`); bubble toolbar (`BubbleToolbar` extension gating on a non-empty text selection via `onTransaction`/`onFocus`/`onBlur`, `useBubbleToolbar`, shadcn `Popover` rendering bold/italic/strike/code toggles); Playwright regression suite in `demo-react/tests/e2e` (`bun run test:e2e`) covering slash insert, gutter-handle reorder, drag-to-nest, and paste normalization from representative Notion and Google Docs clipboard HTML.
+  _Landed:_ slash menu (`slashCommand`, `useSlashMenu`, shadcn `Command`+`Popover`); `BlockId` (auto type derivation, insert/parse-only assignment, dedupe-on-paste, remote-skip); `BlockDrag` (pointer-driven hover/reorder/nest, `moveBlock`/`moveBlockUp`/`moveBlockDown`, `Alt-Shift-ArrowUp/Down`, gutter handle + drop indicator in the demo); block nodes (`Callout` custom node, `Details`/`DetailsSummary`/`DetailsContent` from `@tiptap/extension-details`, `TaskList`/`TaskItem` from `@tiptap/extension-list`, all wired into `createBlockKit` and `defaultSlashItems`); bubble toolbar (`BubbleToolbar` extension gating on a non-empty text selection via `onTransaction`/`onFocus`/`onBlur`, `useBubbleToolbar`, shadcn `Popover` rendering bold/italic/strike/code toggles); Playwright regression suite in `demo-react/tests/e2e` (`pnpm run test:e2e`) covering slash insert, gutter-handle reorder, drag-to-nest, and paste normalization from representative Notion and Google Docs clipboard HTML.
 - **M2 — Media & structure.** ✅ Done. Image/file/video/embed with pluggable `UploadAdapter`, tables, columns.
   _Done when:_ upload adapter contract documented; failure/retry path e2e-tested.
   _Landed:_ `UploadAdapter` contract plus `runUpload`/`retryUpload` orchestration and `PendingUploadRegistry`

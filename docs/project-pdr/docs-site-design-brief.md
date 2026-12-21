@@ -97,7 +97,7 @@ import the same files `registry.json` ships.
   `dynamic(..., { ssr: false })`; client-only is mandatory because ProseMirror constructs
   against a live DOM.
 - `<InstallCommand item="slash-menu" />` — emits
-  `bunx --bun shadcn@latest add @slash-editor/<item>`, with the `components.json` registry
+  `pnpm dlx shadcn@latest add @slash-editor/<item>`, with the `components.json` registry
   snippet shown as a prerequisite.
 - `<AutoTypeTable path="../packages/react/src/index.ts" name="..." />` — `fumadocs-typescript`
   (ts-morph) generates prop tables from real exports, so a renamed field shows up as a docs diff.
@@ -178,7 +178,7 @@ Five slices, each verifiable in a browser on its own:
 
 ### Verification
 
-- The existing Playwright suite is untouched: it runs `bun run dev` against the Vite app on
+- The existing Playwright suite is untouched: it runs `pnpm run dev` against the Vite app on
   `:5173`, which slices 1–4 do not move.
 - Added: a composed-build smoke check asserting `/r/slash-editor-kit.json` and `/playground`
   respond from the `site` build output.

@@ -4,8 +4,7 @@
  *
  * `changeset version` bumps the lockstep packages and writes their CHANGELOGs. On top of that this
  * gives the private root package the same version, adds the root CHANGELOG section from the
- * changesets it consumes, and refreshes `bun.lock`: `bun pm pack` resolves react's `workspace:*`
- * dependency on core from the lockfile, so a stale lock ships react pinned to an old core.
+ * changesets it consumes, and refreshes `pnpm-lock.yaml` so the lockfile matches the bumped manifests.
  */
 import { execFileSync } from "node:child_process";
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -14,7 +13,7 @@ const CHANGESET_DIR = ".changeset";
 const PACKAGES = ["packages/core", "packages/react"];
 const ROOT_CHANGELOG = "CHANGELOG.md";
 const CHANGELOG_MARKER =
-  "<!-- `bun run version-packages` adds each release's section from its changesets; edit it in the Version Packages PR. -->";
+  "<!-- `pnpm run version-packages` adds each release's section from its changesets; edit it in the Version Packages PR. -->";
 
 function run(command: string, args: string[]): void {
   execFileSync(command, args, { stdio: "inherit" });
@@ -38,7 +37,7 @@ const notes = changesetFiles.map((file) =>
     .trim(),
 );
 
-run("bun", ["x", "changeset", "version"]);
+run("pnpm", ["exec", "changeset", "version"]);
 
 const [version, ...otherVersions] = PACKAGES.map((dir) => readVersion(`${dir}/package.json`));
 if (otherVersions.some((other) => other !== version)) {
@@ -64,9 +63,9 @@ writeFileSync(
   changelog.replace(CHANGELOG_MARKER, `${CHANGELOG_MARKER}\n\n${section}`),
 );
 
-run("bun", ["install"]);
-run("bun", [
-  "x",
+run("pnpm", ["install", "--lockfile-only"]);
+run("pnpm", [
+  "exec",
   "vp",
   "fmt",
   "package.json",

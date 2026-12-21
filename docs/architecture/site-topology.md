@@ -92,16 +92,16 @@ exists. The top nav's GitHub link is `baseOptions()`'s `githubUrl` shorthand rat
 ## Build and deploy
 
 `site/scripts/prebuild.ts` (invoked by the `build:prepare` script, which `build` runs before
-`next build`) runs `bunx --bun shadcn build` from `site/`, producing `public/r/*.json` directly —
+`next build`) runs `pnpm exec shadcn build` from `site/`, producing `public/r/*.json` directly —
 no cross-workspace copy step, since the registry source already lives in `site`. The playground
 needs no prebuild step at all: it's a native route, prerendered/served like any other page.
 
 **Required manual step:** the linked Vercel project's **Root Directory** must be set to `site`
 (Settings → General → Root Directory) for Next.js zero-config framework detection — this
 determines the serverless/SSG output shape and cannot be expressed in `vercel.json`. Vercel's
-monorepo-aware install still runs from the repo root (detects the root `bun.lock`), so every
+monorepo-aware install still runs from the repo root (detects the root `pnpm-lock.yaml`), so every
 workspace's dependencies remain installed regardless of Root Directory. Once set,
-`site/package.json`'s own `build` script (`bun run build:prepare && next build`) runs
+`site/package.json`'s own `build` script (`pnpm run build:prepare && next build`) runs
 zero-config — no `vercel.json` override is needed.
 
 ## One app, one bundler
@@ -110,6 +110,6 @@ zero-config — no `vercel.json` override is needed.
 copied into `site/public/playground/` with a URL rewrite; the registry component source lived in
 a second workspace `site` aliased into. Both seams are gone: the playground is a native Next.js
 route sharing every other page's layout, data fetching, and build pipeline, and the registry
-source lives inside `site/registry/` directly. One `bun run dev`, one `next build`, one
+source lives inside `site/registry/` directly. One `pnpm run dev`, one `next build`, one
 Playwright suite (`site/tests/e2e`, `site/playwright.config.ts`) covering insert/reorder/nest,
 paste normalization, upload/AI retry, and real-time collaboration against the same app.

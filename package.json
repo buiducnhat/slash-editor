@@ -9,10 +9,6 @@
     "type": "git",
     "url": "git+https://github.com/buiducnhat/slash-editor.git"
   },
-  "workspaces": [
-    "packages/*",
-    "site"
-  ],
   "type": "module",
   "scripts": {
     "build": "vp run -F './packages/*' build",
@@ -23,24 +19,18 @@
     "check": "vp check",
     "check:fix": "vp check --fix",
     "changeset": "changeset",
-    "version-packages": "bun scripts/version-packages.ts",
+    "version-packages": "node scripts/version-packages.ts",
     "prepare": "vp config"
   },
   "devDependencies": {
     "@changesets/cli": "^3.2.0",
     "@types/node": "^26.6.12",
     "typescript": "^7.1.2",
-    "vite": "npm:@voidzero-dev/vite-plus-core@0.3.3",
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.4001",
     "vite-plus": "^1.11.1"
   },
-  "overrides": {
-    "vite": "npm:@voidzero-dev/vite-plus-core@0.3.3"
+  "engines": {
+    "node": ">=24"
   },
-  "devEngines": {
-    "packageManager": {
-      "name": "bun",
-      "version": "1.4.2",
-      "onFail": "download"
-    }
-  }
+  "packageManager": "pnpm@12.30.1"
 }

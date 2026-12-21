@@ -30,7 +30,7 @@ const GROUPS = [
   { name: "Primitives", items: ["popover", "dropdown-menu", "icons"] },
 ];
 
-const KIT_COMMAND = "bunx --bun shadcn@latest add @slash-editor/slash-editor-kit";
+const KIT_COMMAND = "pnpm dlx shadcn@latest add @slash-editor/slash-editor-kit";
 
 export function RegistryCatalog() {
   return (

@@ -22,7 +22,7 @@ npm run dev
 Or with `create-next-app`:
 
 ```bash
-bunx create-next-app --example https://github.com/buiducnhat/slash-editor/tree/main/examples/nextjs-starter my-editor
+pnpm dlx create-next-app --example https://github.com/buiducnhat/slash-editor/tree/main/examples/nextjs-starter my-editor
 ```
 
 Open http://localhost:3000 and pick a demo.

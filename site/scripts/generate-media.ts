@@ -1,7 +1,7 @@
 /**
  * Regenerates the repo's marketing media into `.github/assets/`:
  *
- *   bun run scripts/generate-media.ts [screenshots|video|all]
+ *   node scripts/generate-media.ts [screenshots|video|all]
  *
  * - `screenshots` — the high-res gallery PNGs in `.github/assets/gallery/`.
  * - `video` — `demo.mp4` + `demo.gif`, one continuous take over the
@@ -588,7 +588,7 @@ async function ensureServer(): Promise<ChildProcess | null> {
   } catch {
     console.log(`Starting local Next.js server for ${baseUrl}...`);
     const port = new URL(baseUrl).port || "3000";
-    const serverProc = spawn("bun", ["run", "start", "-p", port], {
+    const serverProc = spawn("pnpm", ["run", "start", "-p", port], {
       cwd: path.resolve(rootDir, "site"),
       stdio: "ignore",
     });

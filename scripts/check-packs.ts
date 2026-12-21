@@ -1,10 +1,10 @@
 /**
- * Pre-publish gate of the release workflow: `bun scripts/check-packs.ts <pack-dir> <version>`.
+ * Pre-publish gate of the release workflow: `node scripts/check-packs.ts <pack-dir> <version>`.
  *
  * Reads the manifest inside every tarball under <pack-dir> and fails unless both lockstep packages
  * are there at <version>, no dependency still uses a workspace-only protocol (`workspace:`,
  * `catalog:`) that consumers cannot resolve, and every internal `@slash-editor/*` dependency pins
- * <version> — `bun pm pack` fills `workspace:*` from bun.lock, which can lag a version bump.
+ * <version> — `pnpm pack` fills `workspace:*` from the workspace package's manifest.
  */
 import { execFileSync } from "node:child_process";
 import { readdirSync } from "node:fs";
@@ -24,7 +24,7 @@ type Manifest = { name: string; version: string } & Partial<
 
 const [packDir, version] = process.argv.slice(2);
 if (!packDir || !version) {
-  throw new Error("Usage: bun scripts/check-packs.ts <pack-dir> <version>");
+  throw new Error("Usage: node scripts/check-packs.ts <pack-dir> <version>");
 }
 
 const tarballs = readdirSync(packDir, { recursive: true, encoding: "utf8" })
