@@ -7,7 +7,7 @@ export function InstallCommand({ item }: { item: string }) {
   return (
     <DynamicCodeBlock
       lang="bash"
-      code={`bunx --bun shadcn@latest add ${REGISTRY_NAMESPACE}/${item}`}
+      code={`pnpm dlx shadcn@latest add ${REGISTRY_NAMESPACE}/${item}`}
     />
   );
 }

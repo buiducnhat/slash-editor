@@ -3,7 +3,7 @@ name: Release
 # Release flow (CONTRIBUTING.md#releasing). Every push to main runs `plan`:
 #
 # - changesets pending → `version` opens or updates the "Version Packages" PR
-#   (`bun run version-packages`: lockstep bump, CHANGELOGs, root version, bun.lock);
+#   (`pnpm run version-packages`: lockstep bump, CHANGELOGs, root version, pnpm-lock.yaml);
 # - no changesets, and npm lacks a package at the committed version → `verify`
 #   builds, checks, tests and packs read-only, then `publish` (environment
 #   `npm-release`, reviewer approval) uploads the tarballs, tags vX.Y.Z and
@@ -81,21 +81,24 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Set up Bun
-        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+      - name: Set up pnpm
+        uses: pnpm/action-setup@9bbca1e9dc2902adb87e8780fe5c98796985a62d # v6.1.1
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          bun-version: "1.4.2"
-          no-cache: true
+          node-version: 24
+          package-manager-cache: false
 
       - name: Install dependencies
-        run: bun install --frozen-lockfile
+        run: pnpm install --frozen-lockfile
 
       # The PR is created with GITHUB_TOKEN, so CI does not run on it; `verify`
       # re-runs every check on the merged commit before anything is published.
       - name: Create or update the Version Packages PR
         uses: changesets/action/version@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2.2.0
         with:
-          script: bun run version-packages
+          script: pnpm run version-packages
           commit-message: "chore(release): version packages"
           pr-title: "chore(release): version packages"
 
@@ -115,11 +118,14 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Set up Bun
-        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+      - name: Set up pnpm
+        uses: pnpm/action-setup@9bbca1e9dc2902adb87e8780fe5c98796985a62d # v6.1.1
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          bun-version: "1.4.2"
-          no-cache: true
+          node-version: 24
+          package-manager-cache: false
 
       - name: Check lockstep versions
         run: |
@@ -132,37 +138,37 @@ jobs:
           done
 
       - name: Install dependencies
-        run: bun install --frozen-lockfile
+        run: pnpm install --frozen-lockfile
 
       - name: Build packages
-        run: bun run build
+        run: pnpm run build
 
       # `vp check` typechecks `site/` too, and Next's route types (`LayoutProps`,
       # `PageProps`) only exist once typegen has run — a fresh checkout has no
       # `.next`, so generate them first, exactly as CI's `check-site` job does.
       - name: Generate Next route types
         working-directory: site
-        run: bunx next typegen
+        run: pnpm exec next typegen
 
       - name: Check (format, lint, typecheck)
-        run: bunx vp check
+        run: pnpm exec vp check
 
       - name: Unit tests
-        run: bun run test
+        run: pnpm run test
 
       - name: Validate registry schema
         working-directory: site
-        run: bunx --bun shadcn build
+        run: pnpm exec shadcn build
 
-      # `bun pm pack`, not `npm pack`: only bun resolves react's `workspace:*`
+      # `pnpm pack`, not `npm pack`: only pnpm resolves react's `workspace:*`
       # dependency on core to a concrete version.
       - name: Pack
         run: |
-          (cd packages/core && bun pm pack --destination "$RUNNER_TEMP/release/core")
-          (cd packages/react && bun pm pack --destination "$RUNNER_TEMP/release/react")
+          (cd packages/core && pnpm pack --pack-destination "$RUNNER_TEMP/release/core")
+          (cd packages/react && pnpm pack --pack-destination "$RUNNER_TEMP/release/react")
 
       - name: Check packed manifests
-        run: bun scripts/check-packs.ts "$RUNNER_TEMP/release" "$VERSION"
+        run: node scripts/check-packs.ts "$RUNNER_TEMP/release" "$VERSION"
 
       - name: Extract release notes
         run: |
@@ -197,8 +203,8 @@ jobs:
     env:
       VERSION: ${{ needs.plan.outputs.version }}
     steps:
-      # `bun publish` has no OIDC support (oven-sh/bun#22423, #24855), so the
-      # tarballs bun packed are uploaded by real npm. Trusted publishing needs
+      # Tarballs packed by pnpm are uploaded by real npm, which supports OIDC
+      # trusted publishing without a stored token. Trusted publishing needs
       # npm >= 11.5.1. No checkout: this job only handles the verified artifact.
       - name: Set up Node
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0

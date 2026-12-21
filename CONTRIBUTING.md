@@ -5,7 +5,7 @@ review this document before submitting a pull request.
 
 ## About this repository
 
-slash-editor is a Bun workspace monorepo:
+slash-editor is a pnpm workspace monorepo:
 
 - `packages/core` — Headless engine: ProseMirror/Tiptap extensions, schema, commands. No React, no CSS.
 - `packages/react` — React bindings: provider, hooks, unstyled primitives.
@@ -15,24 +15,24 @@ slash-editor is a Bun workspace monorepo:
 
 ```bash
 # Install all workspace dependencies
-bun install
+pnpm install
 
 # Playground + docs site + registry on http://localhost:3000
-bun run dev
+pnpm run dev
 
 # Unit tests (Node, no DOM)
-bun run test
+pnpm run test
 
 # Browser regression suite
-bun run test:e2e
+pnpm run test:e2e
 
 # Format, lint, typecheck
-bun run check
-bun run check --fix   # auto-fix
+pnpm run check
+pnpm run check --fix   # auto-fix
 ```
 
 See [`docs/code-standard/toolchain.md`](docs/code-standard/toolchain.md) for the full toolchain
-reference: Bun 1.4.2, Vite+ (`vp`), TypeScript 7, Vitest, Playwright, oxfmt/oxlint.
+reference: pnpm 12, Node 24, Vite+ (`vp`), TypeScript 7, Vitest, Playwright, oxfmt/oxlint.
 
 ## Repository structure
 
@@ -68,7 +68,7 @@ This monorepo uses [changesets](https://github.com/changesets/changesets) to tra
 and generate the changelog. Before opening a PR, add a changeset:
 
 ```bash
-bunx changeset
+pnpm exec changeset
 ```
 
 Follow the prompts. The changeset file lands in `.changeset/` and will be included in the next
@@ -94,9 +94,9 @@ release.
 `.github/workflows/release.yml`, which runs on every push to `main`:
 
 1. While changesets are pending, the workflow opens or updates a **"chore(release): version
-   packages"** PR. Its commit is `bun run version-packages`: `changeset version` bumps both
+   packages"** PR. Its commit is `pnpm run version-packages`: `changeset version` bumps both
    packages and writes their changelogs, and the script syncs the root version, adds the root
-   `CHANGELOG.md` section from the changesets, and refreshes `bun.lock`. Edit the root changelog
+   `CHANGELOG.md` section from the changesets, and refreshes `pnpm-lock.yaml`. Edit the root changelog
    wording in that PR if needed.
 2. Merging the PR is the release. The workflow sees a version npm does not have yet, builds,
    checks, tests and packs it, then waits for approval on the `npm-release` environment.
@@ -117,15 +117,15 @@ packages/core/src/slash-items.ts
 packages/core/tests/slash-items.test.ts
 ```
 
-Run: `bun run test`
+Run: `pnpm run test`
 
 ### E2E tests
 
 Browser regression tests live in `site/tests/e2e/`. Run against `site`'s dev server:
 
 ```bash
-bun run dev   # terminal 1
-bun run test:e2e   # terminal 2
+pnpm run dev   # terminal 1
+pnpm run test:e2e   # terminal 2
 ```
 
 See [`docs/code-standard/testing-and-verification.md`](docs/code-standard/testing-and-verification.md)
@@ -136,9 +136,9 @@ for what earns a test and how to run browser verification via Orca CLI.
 Before requesting review:
 
 - [ ] Branch off `main` — target `main` for all changes
-- [ ] `bun run check --fix` passes (format, lint, typecheck)
-- [ ] `bun run test` passes (unit tests)
-- [ ] `bun run test:e2e` passes (e2e tests) if you changed editor behavior
+- [ ] `pnpm run check --fix` passes (format, lint, typecheck)
+- [ ] `pnpm run test` passes (unit tests)
+- [ ] `pnpm run test:e2e` passes (e2e tests) if you changed editor behavior
 - [ ] A changeset is added in `.changeset/` describing the change
 - [ ] README or docs updated if behavior or API changed
 - [ ] PR title follows the commit convention

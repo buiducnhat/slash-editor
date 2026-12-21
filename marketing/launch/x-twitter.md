@@ -28,8 +28,8 @@ Logic updates through npm. Markup is yours.
 3/
 Install:
 
-bun add @slash-editor/core @slash-editor/react
-bunx shadcn add @slash-editor/slash-editor-kit
+pnpm add @slash-editor/core @slash-editor/react
+pnpm dlx shadcn add @slash-editor/slash-editor-kit
 
 The components land in your repo and use your Tailwind tokens. Dark mode just works.
 🖼 [ph-gallery-4.png]

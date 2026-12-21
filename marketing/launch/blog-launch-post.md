@@ -54,8 +54,8 @@ The result is a split I've wanted for years: **behavior ships over npm, so fixes
 a version bump. Markup ships through the registry, so it's yours to change.**
 
 ```bash
-bun add @slash-editor/core @slash-editor/react
-bunx --bun shadcn@latest add @slash-editor/slash-editor-kit
+pnpm add @slash-editor/core @slash-editor/react
+pnpm dlx shadcn@latest add @slash-editor/slash-editor-kit
 ```
 
 ## A few engineering details that were harder than they look

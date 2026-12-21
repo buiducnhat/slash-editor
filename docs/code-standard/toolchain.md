@@ -1,13 +1,13 @@
 # Toolchain and Workflows
 
-| Tool                               | Version              | Role                                                                 |
-| ---------------------------------- | -------------------- | -------------------------------------------------------------------- |
-| Bun                                | 1.4.2 (`devEngines`) | Package manager, isolated linker (per-package `node_modules`)        |
-| Vite+ (`vp`)                       | 0.2.x                | Task runner, dev server, bundler, formatter, linter, test runner     |
-| TypeScript                         | 7.0.x (`tsgo`)       | Type checking and declaration emit                                   |
-| Vitest (via `vp test`)             | 4.x                  | Unit tests, Node environment                                         |
-| Playwright (via `site` `test:e2e`) | 1.63.x               | Browser regression suite: insert, reorder, nest, paste normalization |
-| oxfmt / oxlint (via `vp check`)    | bundled              | Formatting and linting, type-aware                                   |
+| Tool                               | Version               | Role                                                                 |
+| ---------------------------------- | --------------------- | -------------------------------------------------------------------- |
+| pnpm                               | 12 (`packageManager`) | Package manager, workspace (`pnpm-workspace.yaml`)                   |
+| Vite+ (`vp`)                       | 0.2.x                 | Task runner, dev server, bundler, formatter, linter, test runner     |
+| TypeScript                         | 7.0.x (`tsgo`)        | Type checking and declaration emit                                   |
+| Vitest (via `vp test`)             | 4.x                   | Unit tests, Node environment                                         |
+| Playwright (via `site` `test:e2e`) | 1.63.x                | Browser regression suite: insert, reorder, nest, paste normalization |
+| oxfmt / oxlint (via `vp check`)    | bundled               | Formatting and linting, type-aware                                   |
 
 ## Commands
 
@@ -35,7 +35,7 @@ If `.d.ts` files ever appear beside `packages/*/src/*.ts`, delete them and find 
 
 - Anything the host app must own (`react`, `react-dom`, `@tiptap/core`, `@tiptap/pm`, `@tiptap/react`) is a peer dependency plus a dev dependency for local builds.
 - Keep the dependency graph MIT. Paid or source-available tiers (Tiptap Cloud, hosted comments/AI) are out of scope by design.
-- Add app-level packages with the project package manager: `bun add <pkg>` inside the target workspace, or `bunx --bun shadcn@latest add <component>` for UI.
+- Add app-level packages with the project package manager: `pnpm add <pkg>` inside the target workspace, or `pnpm dlx shadcn@latest add <component>` for UI.
 
 ## Git hooks
 

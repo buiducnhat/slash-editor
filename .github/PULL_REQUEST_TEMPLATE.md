@@ -4,7 +4,7 @@ Thank you for contributing! Please follow the steps below to help us review your
 - 📝 Use a meaningful title: type(scope): description
 - 🔍 Add or edit tests to reflect the change
 - 📄 Update README or docs if the API or behavior changed
-- 💬 Add a changeset describing the change: bunx changeset
+- 💬 Add a changeset describing the change: pnpm exec changeset
 -->
 
 ## Description
@@ -32,9 +32,9 @@ Thank you for contributing! Please follow the steps below to help us review your
 
 ## Checklist
 
-- [ ] `bun run check --fix` passes
-- [ ] `bun run test` passes
-- [ ] `bun run test:e2e` passes (if editor behavior changed)
+- [ ] `pnpm run check --fix` passes
+- [ ] `pnpm run test` passes
+- [ ] `pnpm run test:e2e` passes (if editor behavior changed)
 - [ ] A changeset has been added to `.changeset/`
 - [ ] README or docs updated (if API or behavior changed)
 - [ ] PR title follows [Conventional Commits](https://www.conventionalcommits.org/)

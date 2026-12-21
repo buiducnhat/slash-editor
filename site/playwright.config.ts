@@ -21,7 +21,7 @@ export default defineConfig({
       // WebRTC peers find each other over localhost instead of the public
       // internet (deterministic, no external network dependency in CI) —
       // see registry/lib/collaboration.ts's NEXT_PUBLIC_WEBRTC_SIGNALING_URL.
-      command: "bun run dev",
+      command: "pnpm run dev",
       url: "http://localhost:3000",
       reuseExistingServer: !process.env.CI,
       timeout: 60_000,
@@ -30,7 +30,7 @@ export default defineConfig({
     {
       // Started for collab.spec.ts only — every other spec never touches
       // WebRTC, so a slow/dead signaling server can't flake them.
-      command: "bun run signaling:server",
+      command: "pnpm run signaling:server",
       port: SIGNALING_PORT,
       reuseExistingServer: !process.env.CI,
       timeout: 30_000,

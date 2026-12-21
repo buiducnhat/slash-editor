@@ -1,6 +1,6 @@
 # Package Topology
 
-Bun workspace with two publishable packages and one private app.
+pnpm workspace with two publishable packages and one private app.
 
 ```
 @slash-editor/core   packages/core    engine: Tiptap/ProseMirror extensions, schema, item registry

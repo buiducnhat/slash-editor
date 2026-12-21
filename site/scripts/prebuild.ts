@@ -1,4 +1,4 @@
-#!/usr/bin/env bun
+#!/usr/bin/env node
 /**
  * Runs before `next build` (see `package.json`'s `build` script). Builds
  * `/r/:name.json` — the shadcn registry, from `registry.json` + `registry/**`
@@ -7,16 +7,16 @@
  * Path is a hard constraint: published `components.json` files already
  * point at `/r/{name}.json`.
  */
+import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-import { $ } from "bun";
 
 const siteDir = fileURLToPath(new URL("..", import.meta.url));
 
-async function buildRegistry() {
+function buildRegistry() {
   console.log("[prebuild] shadcn build (registry)");
-  await $`bunx --bun shadcn build`.cwd(siteDir);
+  execFileSync("pnpm", ["exec", "shadcn", "build"], { cwd: siteDir, stdio: "inherit" });
 
   const src = path.join(siteDir, "public", "r");
   if (!existsSync(src)) {
@@ -25,4 +25,4 @@ async function buildRegistry() {
   console.log(`[prebuild] registry -> public/r`);
 }
 
-await buildRegistry();
+buildRegistry();

@@ -88,7 +88,7 @@ Details, sources, and when another editor fits better: [slasheditor.dev/docs/get
 ## Quick start
 
 ```bash
-bun add @slash-editor/core @slash-editor/react
+pnpm add @slash-editor/core @slash-editor/react
 ```
 
 `@tiptap/core`, `@tiptap/pm`, and `@tiptap/react` are peer dependencies.
@@ -130,7 +130,7 @@ Add the registry once:
 Then install any component:
 
 ```bash
-bunx --bun shadcn@latest add @slash-editor/slash-editor-kit
+pnpm dlx shadcn@latest add @slash-editor/slash-editor-kit
 ```
 
 ## Documentation
@@ -140,13 +140,13 @@ Visit the online documentation at [**slasheditor.dev/docs**](https://slasheditor
 ## Development
 
 ```bash
-bun install          # install workspace dependencies
-bun run dev          # playground + docs on http://localhost:3000
-bun run test         # unit tests (Node, no DOM)
-bun run test:e2e     # browser regression suite (Playwright)
-bun run check        # format, lint, typecheck
-bun run check --fix  # auto-fix formatting/lint issues
-bun run build        # build packages (core then react)
+pnpm install          # install workspace dependencies
+pnpm run dev          # playground + docs on http://localhost:3000
+pnpm run test         # unit tests (Node, no DOM)
+pnpm run test:e2e     # browser regression suite (Playwright)
+pnpm run check        # format, lint, typecheck
+pnpm run check --fix  # auto-fix formatting/lint issues
+pnpm run build        # build packages (core then react)
 ```
 
 ## Contributing

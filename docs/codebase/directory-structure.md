@@ -153,7 +153,7 @@ site/                          the one app: playground, docs site, landing page,
   components/landing/{reveal,copy-command,link-button,spotlight-card,slash-marquee}.tsx  reduced-motion-safe entrance, copy-to-clipboard command, shared CTA button, pointer-glow card, scroll-driven slash marquee
   components/landing/site-footer.tsx           landing page footer: link columns, license line, oversized wordmark
   content/docs/**/*.mdx         getting-started/, components/ (one per registry item + the kit), guides/, api/
-  playwright.config.ts          testDir tests/e2e, webServer runs `bun run dev` + `collab:server`
+  playwright.config.ts          testDir tests/e2e, webServer runs `pnpm run dev` + `collab:server`
   tests/e2e/support.ts          dragBlock(), pasteHtml(), focusTrailingParagraph() helpers
   tests/e2e/bubble-toolbar.spec.ts      "Turn into" dropdown stays open and converts the block
   tests/e2e/code-block.spec.ts          token highlighting, language selector, ```-typed block keeps its text
@@ -172,7 +172,7 @@ site/                          the one app: playground, docs site, landing page,
   tests/e2e/collab.spec.ts              two browsers converge + reconnect after offline edits; comment sidebar flow
   tests/e2e/table-of-contents.spec.ts   outline rows track the caret/scroll and jump to a heading
   tests/e2e/pages.spec.ts               create + navigate + breadcrumb, rename, @ page chip, trash/restore, backlinks
-scripts/version-packages.ts   release version step (`bun run version-packages`): `changeset version` + root version, root CHANGELOG section, bun.lock refresh
+scripts/version-packages.ts   release version step (`pnpm run version-packages`): `changeset version` + root version, root CHANGELOG section, pnpm-lock.yaml refresh
 scripts/check-packs.ts        pre-publish gate: packed manifests at the release version, no `workspace:`/`catalog:` left
 .github/workflows/ci.yml      CI on pull requests and pushes to main
 .github/workflows/release.yml push-to-main release: Version Packages PR while changesets pend; then verify (build, `vp check`, tests, registry gate, packed manifests) and environment-gated npm publish via OIDC, tag, GitHub Release
@@ -198,8 +198,8 @@ vite.config.ts                vite-plus config: pack, lint, fmt, staged hooks, v
 
 ## Generated and ignored
 
-`dist/` in each package (built by `vp pack`), `node_modules/` (bun isolated linker: packages have
-their own `node_modules`), `site/public/r/*.json` (built by `shadcn build` from `site/registry.json`
+`dist/` in each package (built by `vp pack`), `node_modules/` (pnpm: packages have
+their own `node_modules`, linked from the store), `site/public/r/*.json` (built by `shadcn build` from `site/registry.json`
 
 - `site/registry/**`, run by `site/scripts/prebuild.ts`) — gitignored, never edit directly.
   `site/.source/` and `site/.next/` are fumadocs-mdx/Next build artifacts.
