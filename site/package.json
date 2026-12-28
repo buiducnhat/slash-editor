@@ -15,8 +15,8 @@
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",
-    "@fontsource-variable/geist": "^5.3.1",
-    "@fontsource-variable/geist-mono": "^5.3.1",
+    "@fontsource-variable/geist": "^6.0.0",
+    "@fontsource-variable/geist-mono": "^6.0.0",
     "@hocuspocus/provider": "^4.11.0",
     "@slash-editor/core": "workspace:*",
     "@slash-editor/react": "workspace:*",
